@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Trắc Nghiệm: Người Lao Động Trong Thời Đại Công Nghệ</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --light-bg: #ecf0f1;
+            --dark-text: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--dark-text);
+        }
+
+        .game-container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            padding: 30px;
+            width: 100%;
+            max-width: 700px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-size: 24px;
+            text-align: center;
+            color: var(--primary-color);
+            margin-top: 0;
+            border-bottom: 3px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin: 20px 0;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--secondary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .question-box {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 16px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background-color: #e3f2fd;
+            border-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda !important;
+            border-color: var(--success-color) !important;
+            color: #155724;
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da !important;
+            border-color: var(--danger-color) !important;
+            color: #721c24;
+        }
+
+        .control-box {
+            margin-top: 25px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .next-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: none;
+            font-weight: bold;
+        }
+
+        .next-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .result-box {
+            text-align: center;
+            display: none;
+        }
+
+        .result-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .restart-btn:hover {
+            background-color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div id="quiz-section">
+        <h1>Người Lao Động Trong Thời Đại Công Nghệ</h1>
+        
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <div class="stats-container">
+            <span id="question-counter">Câu hỏi: 1/12</span>
+            <span id="score-counter">Điểm: 0</span>
+        </div>
+
+        <div class="question-box" id="question-text">
+            Đang tải câu hỏi...
+        </div>
+
+        <div class="options-list" id="options-container">
+            </div>
+
+        <div class="control-box">
+            <button class="next-btn" id="next-button" onclick="nextQuestion()">Câu Tiếp Theo &raquo;</button>
+        </div>
+    </div>
+
+    <div class="result-box" id="result-section">
+        <h1>KẾT QUẢ TRÒ CHƠI</h1>
+        <p>Chúc mừng bạn đã hoàn thành bài trắc nghiệm tóm tắt!</p>
+        <div class="result-score" id="final-score">0 / 12</div>
+        <p id="result-comment"></p>
+        <button class="restart-btn" onclick="restartGame()">Chơi Lại</button>
+    </div>
+</div>
+
+<script>
+    // Bộ dữ liệu 12 câu hỏi dựa trên nội dung bài học
+    const quizData = [
+        {
+            question: "Theo quan điểm của Triết học Mác - Lênin, yếu tố nào là chủ thể duy nhất năng động, cách mạng nhất và quyết định mục đích của Lực lượng sản xuất?",
+            options: [
+                "A. Trí tuệ nhân tạo (AI) và Big Data",
+                "B. Người lao động (Thể lực, Trí lực, Kỹ năng...)",
+                "C. Robot và các dây chuyền tự động hóa",
+                "D. Khoa học và Công nghệ hiện đại"
+            ],
+            correct: 1
+        },
+        {
+            question: "Trong 'Tư bản luận', C. Mác phân biệt máy móc và người lao động đang hoạt động là gì?",
+            options: [
+                "A. Máy móc là 'Lao động chết', người lao động là 'Lao động sống'",
+                "B. Máy móc là 'Lao động sống', người lao động là 'Lao động chết'",
+                "C. Cả hai đều là lao động thặng dư số",
+                "D. Máy móc là tư bản bất biến, người lao động là công cụ vô hình"
+            ],
+            correct: 0
+        },
+        {
+            question: "Đâu là nguồn gốc duy nhất tạo ra giá trị mới và giá trị thặng dư trong nền kinh tế theo học thuyết của Mác?",
+            options: [
+                "A. Thuật toán tối ưu của trí tuệ nhân tạo",
+                "B. Dữ liệu (Data) do người dùng tạo ra",
+                "C. Lao động sống của con người",
+                "D. Hệ thống máy móc tự động hóa hoàn toàn"
+            ],
+            correct: 2
+        },
+        {
+            question: "Theo quy luật Phủ định của phủ định trong lịch sử các cuộc Cách mạng công nghiệp, mối quan hệ giữa công nghệ và việc làm diễn ra thế nào?",
+            options: [
+                "A. Công nghệ sẽ loại bỏ hoàn toàn con người ra khỏi mọi quy trình sản xuất",
+                "B. Công nghệ phủ định hình thức lao động cũ nhưng đồng thời tạo ra hình thức lao động mới ở trình độ cao hơn",
+                "C. Việc làm mất đi luôn nhiều hơn số lượng việc làm mới tạo ra",
+                "D. Con người trở nên thụ động và không thể thích nghi với công cụ mới"
+            ],
+            correct: 1
+        },
+        {
+            question: "Nút thắt lớn nhất về chân dung lực lượng lao động Việt Nam hiện nay (dự báo đến 2025) là gì?",
+            options: [
+                "A. Quy mô dân số quá nhỏ, không đủ cung cấp sức lao động",
+                "B. Lao động trong ngành nông nghiệp chiếm tỷ lệ quá cao (trên 80%)",
+                "C. Tỷ lệ lao động đã qua đào tạo có bằng cấp/chứng chỉ còn thấp (chỉ khoảng 28%)",
+                "D. Người lao động không chịu tiếp cận với điện thoại thông minh và mạng internet"
+            ],
+            correct: 2
+        },
+        {
+            question: "Theo dự báo nguy cơ tự động hóa tại Việt Nam giai đoạn 2024-2030, những ngành nào có nguy cơ bị tự động hóa ở mức RẤT CAO (5 sao)?",
+            options: [
+                "A. Y tế - Chăm sóc sức khỏe và Giáo dục",
+                "B. Dệt may - Da giày và Lắp ráp điện tử",
+                "C. Công nghệ thông tin và Sáng tạo văn hóa nghệ thuật",
+                "D. Vận tải - Logistics và Bán lẻ truyền thông"
+            ],
+            correct: 1
+        },
+        {
+            question: "Đâu là một giới hạn triết học của AI hiện tại khiến nó KHÔNG THỂ thay thế hoàn toàn con người trong hệ thống pháp lý và xã hội?",
+            options: [
+                "A. AI không thể lưu trữ lượng dữ liệu lớn",
+                "B. AI không có ý thức tự thân, không có khả năng phán xét đạo đức và chịu trách nhiệm pháp lý",
+                "C. AI tính toán chậm hơn bộ não con người",
+                "D. AI không có khả năng mô phỏng các tương tác hội thoại"
+            ],
+            correct: 1
+        },
+        {
+            question: "Theo báo cáo của Diễn đàn Kinh tế Thế giới, dự báo đến năm 2027 xu hướng dịch chuyển việc làm ròng trên toàn cầu sẽ như thế nào?",
+            options: [
+                "A. Giảm mạnh, mất đi 500 triệu việc làm không có thay thế",
+                "B. Mang giá trị Dương (Phá hủy 85 triệu việc làm nhưng tạo ra 97 triệu việc làm mới)",
+                "C. Giữ nguyên không thay đổi so với các cuộc CMCN trước",
+                "D. Loại bỏ hoàn toàn lao động tri thức phức tạp"
+            ],
+            correct: 1
+        },
+        {
+            question: "Tại Việt Nam, mâu thuẫn biện chứng mới xuất hiện trong nền kinh tế chia sẻ (Gig economy - như Grab, Shopee...) là gì?",
+            options: [
+                "A. Lực lượng sản xuất (AI, robot) phát triển nhanh nhưng quan hệ sản xuất (luật lao động, bảo vệ an sinh) chưa theo kịp",
+                "B. Người lao động không muốn sử dụng các ứng dụng công nghệ để làm việc",
+                "C. Giá trị thặng dư bị triệt tiêu hoàn toàn bởi các nền tảng công nghệ số",
+                "D. Nhà nước cấm hoàn toàn các doanh nghiệp FDI tự động hóa công đoạn sản xuất"
+            ],
+            correct: 0
+        },
+        {
+            question: "Để giữ vững vai trò quyết định trong thời đại 4.0, người lao động cần biến đổi về chất theo 3 chiều nào?",
+            options: [
+                "A. Tăng thể lực, kéo dài thời gian làm việc, giảm tiền lương",
+                "B. Thuần thục một kỹ năng duy nhất, tuân thủ tuyệt đối máy móc, làm việc độc lập",
+                "C. Biến đổi về Tri thức-kỹ năng (đa năng/hệ thống); Tư duy-nhận thức (phản biện/đặt câu hỏi đúng); Phẩm chất nhân văn (đồng cảm/đạo đức)",
+                "D. Chuyển hoàn toàn sang làm việc trong khu vực kinh tế phi chính thức"
+            ],
+            correct: 2
+        },
+        {
+            question: "Để giải quyết phản biện 'Việt Nam đang mắc kẹt ở phân khúc gia công, lắp ráp giá trị thấp (nhân tố giá rẻ)', lý luận Triết học chỉ ra hướng đi quy chuẩn nào?",
+            options: [
+                "A. Chấp nhận mãi mãi là quốc gia gia công giá rẻ để thu hút đầu tư",
+                "B. Người lao động bắt buộc phải nâng cấp năng lực sáng tạo, kỹ năng công nghệ để trở thành nhân tố quyết định thực sự, giúp quốc gia thoát 'bẫy thu nhập trung bình'",
+                "C. Tẩy chay toàn bộ các tập đoàn công nghệ lớn như Samsung, Intel",
+                "D. Đóng cửa nền kinh tế, không xuất khẩu phần mềm hay hàng hóa ra thế giới"
+            ],
+            correct: 1
+        },
+        {
+            question: "Cảnh báo thực tiễn lớn nhất đối với lực lượng lao động Việt Nam trước làn sóng tự động hóa tốc độ cao là gì?",
+            options: [
+                "A. Việt Nam chỉ còn 'cửa sổ cơ hội hẹp' khoảng 10 năm để nâng cấp lực lượng lao động trước khi làn sóng tự động hóa tăng tốc",
+                "B. Máy móc sẽ tự học và không cần con người lập trình lại trong vòng 2 năm nữa",
+                "C. Toàn bộ 55 triệu lao động sẽ mất việc ngay lập tức vào năm tới",
+                "D. Các trường đại học sẽ bị thay thế hoàn toàn bởi ứng dụng ChatGPT"
+            ],
+            correct: 0
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let hasAnswered = false;
+
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const questionCounter = document.getElementById('question-counter');
+    const scoreCounter = document.getElementById('score-counter');
+    const progressBar = document.getElementById('progress-bar');
+    const nextButton = document.getElementById('next-button');
+    const quizSection = document.getElementById('quiz-section');
+    const resultSection = document.getElementById('result-section');
+    const finalScore = document.getElementById('final-score');
+    const resultComment = document.getElementById('result-comment');
+
+    function loadQuestion() {
+        hasAnswered = false;
+        nextButton.style.display = 'none';
+        optionsContainer.innerHTML = '';
+
+        let currentQuestion = quizData[currentQuestionIndex];
+        
+        // Cập nhật thống kê
+        questionCounter.innerText = `Câu hỏi: ${currentQuestionIndex + 1}/${quizData.length}`;
+        scoreCounter.innerText = `Điểm: ${score}`;
+        progressBar.style.width = `${((currentQuestionIndex) / quizData.length) * 100}%`;
+
+        // Hiển thị câu hỏi
+        questionText.innerText = currentQuestion.question;
+
+        // Hiển thị các đáp án
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.addEventListener('click', () => selectOption(index));
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    function selectOption(selectedIndex) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+
+        let currentQuestion = quizData[currentQuestionIndex];
+        const buttons = optionsContainer.getElementsByClassName('option-btn');
+
+        if (selectedIndex === currentQuestion.correct) {
+            buttons[selectedIndex].classList.add('correct');
+            score++;
+            scoreCounter.innerText = `Điểm: ${score}`;
+        } else {
+            buttons[selectedIndex].classList.add('wrong');
+            buttons[currentQuestion.correct].classList.add('correct'); // Show correct answer
+        }
+
+        // Vô hiệu hóa tất cả các nút sau khi đã chọn xong
+        for (let button of buttons) {
+            button.disabled = true;
+        }
+
+        nextButton.style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        progressBar.style.width = '100%';
+        quizSection.style.display = 'none';
+        resultSection.style.display = 'block';
+        finalScore.innerText = `${score} / ${quizData.length}`;
+
+        let comment = "";
+        if(score === quizData.length) {
+            comment = "Xuất sắc! Bạn đã làm chủ hoàn toàn tư duy Triết học biện chứng và nắm rõ bức tranh thực tiễn lao động Việt Nam!";
+        } else if(score >= 8) {
+            comment = "Rất tốt! Bạn hiểu sâu sắc về vai trò quyết định của người lao động sống trước làn sóng công nghệ 4.0.";
+        } else if(score >= 5) {
+            comment = "Khá ổn! Hãy xem lại các luận điểm cốt lõi của Mác về 'lao động sống' và 'lao động chết' để hiểu rõ hơn nhé.";
+        } else {
+            comment = "Bạn cần đọc kỹ lại tài liệu phân tích để nắm chắc các mâu thuẫn biện chứng và thách thức của thời đại!";
+        }
+        resultComment.innerText = comment;
+    }
+
+    function restartGame() {
+        currentQuestionIndex = 0;
+        score = 0;
+        quizSection.style.display = 'block';
+        resultSection.style.display = 'none';
+        loadQuestion();
+    }
+
+    // Khởi tạo chạy game lần đầu tiên
+    loadQuestion();
+</script>
+
+</body>
+</html>
